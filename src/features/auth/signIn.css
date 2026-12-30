@@ -1,0 +1,208 @@
+/*
+ * The sign-in screens: the old login page's look (css/login.css, loaded with this file) with what
+ * the new screens add: loading and error notices.
+ * Uses login.css's colors, fonts and radius, and follows light or dark mode as it does.
+ */
+/* Merx brand tokens (css/styles.css), so light and dark follow the rest of the app. */
+.sign-in-page {
+  --auth-link: var(--primary-text);
+  --auth-error-text: var(--primary-text);
+  --auth-error-fill: color-mix(in srgb, var(--primary) 9%, var(--paper));
+  --auth-info-fill: color-mix(in srgb, var(--brand-accent) 16%, var(--paper));
+}
+
+/*
+ * The register's css/styles.css is loaded on every page. Undo what it does that the old login
+ * page never had: its top bar, its header row with a line under it, the tilted logo, and the
+ * hidden text cursor.
+ */
+body.sign-in-page::before {
+  content: none;
+}
+.sign-in-page .login-brand {
+  justify-content: center;
+  align-items: start;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.sign-in-page .login-brand .brand-mark {
+  transform: none;
+}
+.sign-in-page input {
+  caret-color: auto;
+}
+
+/* Phone: the card fills the width, inside a 16px gutter. Tablet and up: a wider, roomier card. */
+.sign-in-page {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 16px;
+}
+.sign-in-page .login-page {
+  width: min(100%, 420px);
+}
+@media (min-width: 600px) {
+  .sign-in-page .login-page {
+    width: 460px;
+  }
+  .sign-in-page .login-card {
+    padding: 32px;
+  }
+  .sign-in-page .login-brand .brand-mark {
+    width: 56px;
+    height: 56px;
+  }
+  .sign-in-page .login-brand h1 {
+    font-size: 36px;
+  }
+}
+
+/* The demo's card is shorter than the real one: no Google sign-in or Register. The page is centered,
+   so on a phone this space keeps the logo and name at the real height. */
+@media (max-width: 599.98px) {
+  .sign-in-page .login-card {
+    margin-bottom: 102.46px;
+  }
+}
+
+.sign-in-page .brand-mark {
+  overflow: hidden;
+}
+.sign-in-page .login-brand h1 {
+  overflow-wrap: anywhere;
+}
+.sign-in-page .login-intro strong {
+  color: var(--login-ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.sign-in-page .submit-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  cursor: pointer;
+}
+.sign-in-page .submit-button:disabled {
+  cursor: progress;
+}
+
+.sign-in-page .submit-button:focus-visible,
+.auth-help a:focus-visible {
+  outline: 3px solid var(--auth-link);
+  outline-offset: 2px;
+}
+
+/* A spinning ring, sized to the text beside it. */
+.spinner {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: auth-spin 0.8s linear infinite;
+}
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}
+.auth-checking {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 18px 0;
+  color: var(--login-muted);
+  font-size: 14px;
+}
+
+/* An error or a note, in a tinted box with an icon. */
+.auth-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.auth-notice-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--login-paper);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+.auth-notice.is-error {
+  background: var(--auth-error-fill);
+  color: var(--auth-error-text);
+}
+.auth-notice.is-error .auth-notice-icon {
+  background: var(--login-red);
+  color: var(--on-primary);
+}
+.auth-notice.is-info {
+  background: var(--auth-info-fill);
+  color: var(--login-ink);
+}
+.auth-notice.is-info .auth-notice-icon {
+  background: var(--login-teal);
+  color: var(--on-primary);
+}
+.auth-notice-title {
+  display: block;
+  font-weight: 700;
+}
+
+.auth-help {
+  margin: 16px 0 0;
+  color: var(--login-muted);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+}
+.demo-account {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.auth-help a {
+  color: var(--auth-link);
+  font-weight: 600;
+  text-underline-offset: 2px;
+}
+
+/* Email and password. */
+.sign-in-page .field {
+  margin-top: 12px;
+}
+.sign-in-page .field label {
+  display: block;
+}
+.sign-in-page .field input[aria-invalid="true"] {
+  border-color: var(--login-red);
+}
+.sign-in-page .field-message.is-hint {
+  color: var(--login-muted);
+}
+.sign-in-page .password-toggle {
+  display: grid;
+  place-items: center;
+  color: var(--auth-link);
+  cursor: pointer;
+}

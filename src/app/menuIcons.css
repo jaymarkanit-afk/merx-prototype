@@ -1,0 +1,104 @@
+/* The icons of the app's menu (src/app/icons.tsx), the same as the Settings list's. Only the React
+   app loads this file; the old pages keep css/styles.css as it is. */
+
+/* The dark red of the open page's icon, here and in the Settings list. */
+:root {
+  --icon-current: #a52a18;
+}
+html[data-theme="dark"] {
+  --icon-current: var(--primary-text);
+}
+
+.menu-icon {
+  display: block;
+  flex: none;
+}
+
+/* The menu: every icon 20 px in one column, 12 px before its name, so the names line up. The
+   icon takes the colour of its name; the open page's icon is dark red. */
+header nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+header nav a.active .menu-icon {
+  color: var(--icon-current);
+}
+.account-menu summary {
+  gap: 12px;
+  white-space: nowrap;
+}
+/* The arrow next to ACCOUNT points down, and up when it is open (styles.css turns it). */
+.account-menu-arrow {
+  display: block;
+  flex: none;
+}
+/* What opens under ACCOUNT starts under its name. */
+.account-menu-panel {
+  padding-left: 32px;
+}
+/* LOG OUT: an 18 px icon in the menu's column (1 px each side makes it 20), its name in line
+   with the others. */
+.sidebar-logout .menu-icon,
+.mobile-logout .menu-icon {
+  margin: 0 1px;
+}
+
+/* Every item keeps the height it had with the old symbols (the taller one where they differed),
+   so nothing is smaller to press and nothing on the page moves. */
+@media (min-width: 900px) {
+  body:not(.suki-page) nav a,
+  .suki-page nav a,
+  .account-menu summary {
+    min-height: 42px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  body:not(.suki-page) .sidebar-logout,
+  .suki-page .sidebar-logout {
+    gap: 12px;
+    min-height: 39px;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 10px;
+    white-space: nowrap;
+  }
+  .account-menu-panel {
+    padding-left: 43px;
+  }
+}
+@media (max-width: 899px) {
+  .mobile-menu-button {
+    min-height: var(--menu-button-height);
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  header nav a,
+  .account-menu summary,
+  header nav .mobile-logout {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  header nav a {
+    min-height: 38px;
+  }
+  .account-menu summary {
+    min-height: 36px;
+  }
+  header nav .mobile-logout {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 38px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 650px) {
+  header nav a {
+    min-height: 35px;
+  }
+  .account-menu summary {
+    min-height: 32px;
+  }
+}

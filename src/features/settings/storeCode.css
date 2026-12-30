@@ -1,0 +1,15 @@
+/* The store code, in Settings: big, spaced, easy to read out to a new cashier. */
+.store-code-panel {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line, #d9cfb4);
+}
+.store-code {
+  margin: 10px 0 12px;
+  font:
+    700 28px "DM Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.3em;
+  user-select: all;
+}

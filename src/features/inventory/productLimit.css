@@ -1,0 +1,24 @@
+/* The product limit (2026-12-26): Inventory's line, and the message at the limit. */
+.product-limit {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font:
+    13px/1.45 Outfit,
+    sans-serif;
+}
+.product-limit p {
+  margin: 0;
+}
+.product-limit-count {
+  color: var(--ink);
+  font-weight: 600;
+}
+.product-limit.is-warning {
+  padding: 10px 12px;
+  border-left: 4px solid var(--primary);
+  border-radius: 4px;
+  background: var(--danger-soft);
+}
+.product-limit.is-warning .product-limit-count {
+  color: var(--danger-text);
+}

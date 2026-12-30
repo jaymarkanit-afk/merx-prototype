@@ -1,0 +1,30 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+}
+
+.narrow {
+  max-width: 28rem;
+}
+
+table {
+  border-collapse: collapse;
+  margin-top: 16px;
+  width: 100%;
+}
+
+th,
+td {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  padding: 6px 8px;
+  text-align: left;
+}
+
+[role="alert"] {
+  font-weight: 600;
+}

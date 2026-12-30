@@ -1,0 +1,30 @@
+// The app's fonts, kept in the project so nothing is downloaded from the internet.
+// latin-ext has the peso sign.
+import "@fontsource/barlow-condensed/latin-500.css";
+import "@fontsource/barlow-condensed/latin-ext-500.css";
+import "@fontsource/barlow-condensed/latin-600.css";
+import "@fontsource/barlow-condensed/latin-ext-600.css";
+import "@fontsource/barlow-condensed/latin-700.css";
+import "@fontsource/barlow-condensed/latin-ext-700.css";
+import "@fontsource/dm-mono/latin-400.css";
+import "@fontsource/dm-mono/latin-ext-400.css";
+import "@fontsource/dm-mono/latin-500.css";
+import "@fontsource/dm-mono/latin-ext-500.css";
+import "@fontsource/outfit/latin-400.css";
+import "@fontsource/outfit/latin-ext-400.css";
+import "@fontsource/outfit/latin-500.css";
+import "@fontsource/outfit/latin-ext-500.css";
+import "@fontsource/outfit/latin-600.css";
+import "@fontsource/outfit/latin-ext-600.css";
+import "@fontsource/baloo-2/latin-700.css";
+import "@fontsource/baloo-2/latin-ext-700.css";
+import "@fontsource/baloo-2/latin-800.css";
+import "@fontsource/baloo-2/latin-ext-800.css";
+import "@fontsource/work-sans/latin-400.css";
+import "@fontsource/work-sans/latin-ext-400.css";
+import "@fontsource/work-sans/latin-500.css";
+import "@fontsource/work-sans/latin-ext-500.css";
+import "@fontsource/work-sans/latin-600.css";
+import "@fontsource/work-sans/latin-ext-600.css";
+import "@fontsource/work-sans/latin-700.css";
+import "@fontsource/work-sans/latin-ext-700.css";

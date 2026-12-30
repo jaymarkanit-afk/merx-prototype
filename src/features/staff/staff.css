@@ -1,0 +1,293 @@
+/*
+ * The Staff page, on top of the Settings page's look (css/settings.css): the staff table, which
+ * turns into cards on a phone, the request lists, role and status badges, and the reset box.
+ * Uses the old app's colors from css/styles.css.
+ */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.staff-workspace .staff-cards {
+  display: grid;
+  gap: 18px;
+}
+.staff-workspace .staff-card {
+  display: block;
+}
+.staff-workspace .staff-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.staff-status {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.staff-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--red, #c1272d);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.staff-empty {
+  margin: 10px 0 0;
+  padding: 14px;
+  border: 1px dashed var(--line, #d9cfb4);
+  border-radius: 10px;
+  color: var(--muted, #5b6b62);
+  font-size: 14px;
+  text-align: center;
+}
+.staff-note {
+  color: var(--muted, #5b6b62);
+  font-size: 13px;
+}
+.staff-account {
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* Badges: Owner, Cashier, Active, Pending, Removed. */
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.badge-owner {
+  background: #1d2e28;
+  color: #fff8e7;
+}
+.badge-cashier {
+  background: #e5f3ef;
+  color: #0b5345;
+}
+.badge-active {
+  background: #e3f4e1;
+  color: #1f6b2a;
+}
+.badge-pending {
+  background: #fdf0dc;
+  color: #8a4b08;
+}
+.badge-removed {
+  background: #f6e1e1;
+  color: #9b1c22;
+}
+html[data-theme="dark"] .badge-owner {
+  background: #f2f4ed;
+  color: #18211d;
+}
+html[data-theme="dark"] .badge-cashier {
+  background: rgba(15, 110, 93, 0.35);
+  color: #bfeee3;
+}
+html[data-theme="dark"] .badge-active {
+  background: rgba(60, 150, 70, 0.3);
+  color: #c8efc4;
+}
+html[data-theme="dark"] .badge-pending {
+  background: rgba(232, 135, 30, 0.25);
+  color: #ffd3a1;
+}
+html[data-theme="dark"] .badge-removed {
+  background: rgba(193, 39, 45, 0.3);
+  color: #ffc4c6;
+}
+
+/* Requests. */
+.request-list {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.request-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line, #d9cfb4);
+  border-radius: 12px;
+}
+.request-who {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.request-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.request-date {
+  color: var(--muted, #5b6b62);
+  font-size: 13px;
+}
+
+/* Actions. */
+.staff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.staff-actions button {
+  min-height: 36px;
+  white-space: nowrap;
+}
+.staff-reject {
+  color: var(--red, #c1272d);
+}
+
+/* The staff table: rows on a wide screen. */
+.staff-table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+}
+.staff-table th {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line, #d9cfb4);
+  color: var(--muted, #5b6b62);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.staff-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line, #d9cfb4);
+  vertical-align: middle;
+}
+.staff-table th:last-child,
+.staff-table td:last-child {
+  text-align: right;
+}
+.staff-table tr.is-removed td {
+  opacity: 0.7;
+}
+
+/* On a phone, each person is a card. */
+@media (max-width: 720px) {
+  .request-row {
+    grid-template-columns: 1fr;
+  }
+  .staff-actions {
+    justify-content: flex-start;
+  }
+  .staff-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .staff-table,
+  .staff-table tbody,
+  .staff-table tr,
+  .staff-table td {
+    display: block;
+  }
+  .staff-table tr {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--line, #d9cfb4);
+    border-radius: 12px;
+  }
+  .staff-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border: 0;
+  }
+  .staff-table td::before {
+    content: attr(data-label);
+    color: var(--muted, #5b6b62);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .staff-table td:last-child {
+    display: block;
+    padding-top: 10px;
+    text-align: left;
+  }
+  .staff-table td:last-child::before {
+    content: none;
+  }
+}
+
+/* Reset password box. */
+.staff-reset-dialog {
+  display: grid;
+  gap: 12px;
+}
+.staff-reset-dialog p {
+  margin: 0;
+}
+.staff-field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.staff-field input {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--line, #d9cfb4);
+  border-radius: 8px;
+  background: var(--paper, #fff8e7);
+  color: var(--ink, #1d2e28);
+  font: inherit;
+  caret-color: auto;
+}
+.staff-field input[aria-invalid="true"] {
+  border-color: var(--red, #c1272d);
+}
+.staff-field-error {
+  color: var(--red, #c1272d);
+  font-size: 12px;
+  font-weight: 500;
+}
+.staff-show {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+/* Emails stay on one line in the table; on a phone card they may break. */
+.staff-table .staff-account {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .staff-table .staff-account {
+    overflow-wrap: anywhere;
+    white-space: normal;
+    text-align: right;
+  }
+}
+

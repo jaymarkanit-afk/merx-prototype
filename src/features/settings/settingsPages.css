@@ -1,0 +1,1034 @@
+/* Settings, a page for each part (2026-12-24): the list of parts, then the open part's page.
+   Sizes, colours and spacing follow the design (merx-settings); dark mode uses the app's own
+   colours. Text is at least 14px, text boxes 16px, and everything pressable at least 44px high.
+   css/settings.css still styles what is inside the parts; the rules here come after it. */
+
+/* The app's rule "html, body { overflow-x: hidden }" makes the body a scroll box that never
+   scrolls, so nothing can stay in sight as the page scrolls. While Settings is open (this file is
+   only on the page then) the body clips instead: still no sideways scrolling, and the list (on a
+   laptop) and the Save bar stay in sight. */
+body.settings-pages {
+  overflow-x: clip;
+}
+/* A field reached with Tab is never left under the Save bar. */
+html:has(> body.settings-pages) {
+  scroll-padding-bottom: 170px;
+}
+
+.st {
+  --st-muted: #4f5a53;
+  --st-card-line: #dedbd0;
+  --st-field-line: #b9b6a8;
+  --st-row-line: #e6e3d8;
+  --st-hover: #efede4;
+  --st-current: #fbe3dd;
+  /* The open part's icon: the same dark red as the menu's (app/menuIcons.css). */
+  --st-current-ink: var(--icon-current);
+  --st-link: #a52a18;
+  --st-bar: #18231d;
+  --st-on-bar: #fffefb;
+  --st-bar-line: #8d968f;
+  --st-saved: #dcebe3;
+  --st-on-saved: #1d5a42;
+  --st-problem: color-mix(in srgb, var(--primary) 9%, var(--white));
+  color: var(--ink);
+  font:
+    400 16px/1.45 Outfit,
+    sans-serif;
+}
+html[data-theme="dark"] .st {
+  --st-muted: var(--muted);
+  --st-card-line: var(--line);
+  --st-field-line: var(--line);
+  --st-row-line: var(--line);
+  --st-hover: var(--surface-soft);
+  --st-current: color-mix(in srgb, var(--primary) 16%, var(--paper));
+  --st-link: var(--primary-text);
+  --st-bar: var(--surface-raised);
+  --st-on-bar: var(--ink);
+  --st-bar-line: var(--muted);
+  --st-saved: color-mix(in srgb, var(--success-text) 18%, var(--paper));
+  --st-on-saved: var(--success-text);
+  --st-problem: color-mix(in srgb, var(--primary) 14%, var(--paper));
+}
+.st [hidden] {
+  display: none !important;
+}
+
+/* THE LAYOUT ------------------------------------------------------------------------------------
+   From 900px: the app's menu, the list, the open page. Under 900px: the list or one page. */
+.st-list-col,
+.st-page {
+  min-width: 0;
+}
+.st-list,
+.st-page {
+  padding: 16px 6px 28px;
+}
+@media (max-width: 899px) {
+  .st[data-view="list"] .st-page,
+  .st[data-view="page"] .st-list-col {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .st {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    align-items: stretch;
+    /* The line between the list and the page reaches the bottom of a short page too. */
+    min-height: calc(100dvh - 100px);
+  }
+  .st-list-col {
+    border-right: 1px solid var(--st-card-line);
+  }
+  /* The list stays in sight while the page scrolls, and scrolls itself on a short window. */
+  .st-list {
+    position: sticky;
+    top: 0;
+    max-height: 100dvh;
+    overflow-y: auto;
+    padding: 10px 16px 28px 0;
+  }
+  .st-page {
+    padding: 10px 0 48px 40px;
+  }
+}
+/* Tight between 900 and 1100px: a narrower list leaves the page room. */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .st {
+    grid-template-columns: 264px minmax(0, 1fr);
+  }
+  .st-list {
+    padding-right: 12px;
+  }
+  .st-page {
+    padding-left: 28px;
+  }
+}
+
+/* THE LIST -------------------------------------------------------------------------------------- */
+.st-list-title {
+  margin: 0 0 14px;
+  font:
+    700 34px/1 "Barlow Condensed",
+    sans-serif;
+}
+.st-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--st-field-line);
+  border-radius: 23px;
+  background: var(--field);
+  color: var(--st-muted);
+}
+.st-search svg {
+  flex: none;
+}
+.st-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  font:
+    400 16px Outfit,
+    sans-serif;
+}
+.st-search input::placeholder {
+  color: var(--st-muted);
+  opacity: 1;
+}
+.st-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.st-search:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--accent-glow);
+}
+.st-group-title {
+  margin: 24px 10px 4px;
+  color: var(--st-muted);
+  font:
+    600 15px/1.3 Outfit,
+    sans-serif;
+}
+.st-group ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 62px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.st-row:hover {
+  background: var(--st-hover);
+}
+.st-row[aria-current="page"] {
+  background: var(--st-current);
+}
+.st-row[aria-current="page"] .st-row-icon {
+  color: var(--st-current-ink);
+}
+.st-row-icon {
+  flex: none;
+}
+.st-row-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.st-row-name {
+  font-weight: 600;
+}
+/* As the old tab with changes that aren't saved: a dot after its name. */
+.st-row-unsaved {
+  color: var(--primary-text);
+}
+.st-row-line {
+  color: var(--st-muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.st-row-arrow {
+  flex: none;
+  color: var(--st-muted);
+}
+.st-empty {
+  margin: 24px 10px;
+  color: var(--st-muted);
+}
+
+/* A PAGE ---------------------------------------------------------------------------------------- */
+.st-pages {
+  max-width: 760px;
+}
+.st-section {
+  display: grid;
+  gap: 18px;
+}
+.st-back {
+  display: none;
+  justify-self: start;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 12px 0 0;
+  border: 0;
+  background: none;
+  color: var(--st-link);
+  font:
+    600 16px Outfit,
+    sans-serif;
+}
+@media (max-width: 899px) {
+  .st-back {
+    display: inline-flex;
+  }
+  /* On a phone the list is a menu: no part is marked as open. */
+  .st-row[aria-current="page"] {
+    background: none;
+  }
+  .st-row[aria-current="page"] .st-row-icon {
+    color: inherit;
+  }
+}
+.st-head {
+  display: grid;
+  gap: 4px;
+}
+.st-head h2 {
+  margin: 0;
+  font:
+    700 34px/1.05 "Barlow Condensed",
+    sans-serif;
+}
+/* The title takes focus when its page opens; only a keyboard shows the ring. */
+.st-head h2:focus:not(:focus-visible) {
+  outline: none;
+}
+.st-head p {
+  margin: 0;
+  color: var(--st-muted);
+}
+.st-stack {
+  display: grid;
+  gap: 18px;
+}
+.st .st-card {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  margin: 0;
+  padding: 22px 24px;
+  border: 1px solid var(--st-card-line);
+  border-radius: 10px;
+  background: var(--white);
+  box-shadow: none;
+}
+@media (max-width: 899px) {
+  .st .st-card {
+    padding: 18px;
+  }
+}
+.st .st-card h3 {
+  margin: 0;
+  color: var(--ink);
+  font:
+    700 24px/1.1 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.st .st-card p {
+  margin: 0;
+}
+.st .st-card > p,
+.st .settings-help,
+.st .st-note {
+  margin: 0;
+  color: var(--st-muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.st-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 18px;
+}
+.st-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.st-card-head small {
+  color: var(--st-muted);
+  font-size: 14px;
+}
+.st-load-error {
+  margin: 0 0 18px;
+}
+
+/* FIELDS ---------------------------------------------------------------------------------------- */
+.st .st-f {
+  display: grid;
+  gap: 7px;
+  align-content: start;
+  color: var(--ink);
+  font:
+    600 16px/1.3 Outfit,
+    sans-serif;
+  text-transform: none;
+}
+.st .st-f input:not([type="checkbox"]),
+.st .st-f select {
+  width: 100%;
+  height: 46px;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid var(--st-field-line);
+  border-radius: 6px;
+  background-color: var(--field);
+  color: var(--ink);
+  font:
+    400 16px Outfit,
+    sans-serif;
+}
+.st .st-f select {
+  padding-right: 40px;
+}
+.st .st-narrow {
+  max-width: 260px;
+}
+.st .field-error {
+  min-height: 0;
+  color: var(--primary-text);
+  font:
+    400 14px/1.35 Outfit,
+    sans-serif;
+  text-transform: none;
+}
+.st .field-error:empty {
+  display: none;
+}
+.st .st-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  font:
+    600 16px Outfit,
+    sans-serif;
+  letter-spacing: 0;
+}
+.st .st-check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.st .st-check label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-height: 44px;
+  font: inherit;
+  letter-spacing: 0;
+}
+
+/* BUTTONS: white with a line, as in the design. Danger buttons stay outlined red (styles.css). */
+.st .st-b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--st-field-line);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: none;
+  font:
+    600 15px/1.2 Outfit,
+    sans-serif;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-decoration: none;
+  transform: none;
+}
+.st .st-b:hover:not(:disabled) {
+  background: var(--st-hover);
+  box-shadow: none;
+  transform: none;
+}
+.st .st-b:disabled {
+  opacity: 0.5;
+}
+.st .st-b svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.st .settings-button-ghost {
+  min-width: 44px;
+  min-height: 44px;
+}
+.st-reset {
+  display: flex;
+}
+.st-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* SAVE: the bar while something changed, then "Saved" or why it failed. -------------------------- */
+.st-save {
+  position: sticky;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 4;
+  display: grid;
+  gap: 10px;
+}
+.st .st-status {
+  min-width: 0;
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--st-saved);
+  color: var(--st-on-saved);
+  font:
+    600 16px Outfit,
+    sans-serif;
+}
+.st .st-status.settings-status-error {
+  border: 1px solid var(--danger-border);
+  background: var(--st-problem);
+  color: var(--primary-text);
+}
+/* Empty, it takes no room but stays on the page for screen readers. */
+.st .st-status:empty {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.st-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--st-bar);
+  color: var(--st-on-bar);
+  box-shadow: 0 8px 24px rgba(24, 35, 29, 0.18);
+}
+html[data-theme="dark"] .st-bar {
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.st-bar-actions {
+  display: flex;
+  gap: 10px;
+}
+.st .st-bar button {
+  min-height: 44px;
+  border-radius: 6px;
+  font:
+    600 16px Outfit,
+    sans-serif;
+}
+.st .st-bar-undo {
+  padding: 0 16px;
+  border: 1px solid var(--st-bar-line);
+  background: none;
+  color: var(--st-on-bar);
+}
+.st .st-bar-save {
+  padding: 0 20px;
+  border: 0;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.st .st-bar-save:hover {
+  background: var(--primary-hover);
+}
+
+/* STORE INFO ------------------------------------------------------------------------------------ */
+.st .receipt-preview {
+  justify-self: center;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 300px;
+  padding: 16px 20px 20px;
+  border: 1px dashed var(--st-field-line);
+  border-radius: 0;
+  background: var(--white);
+  color: var(--ink);
+  font:
+    400 14px/1.6 "DM Mono",
+    monospace;
+  text-align: center;
+}
+.st .receipt-preview > strong {
+  color: var(--st-muted);
+  font:
+    600 14px Outfit,
+    sans-serif;
+}
+.st .receipt-preview-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.st .receipt-preview-content div {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.st .receipt-preview-content img {
+  width: 40px;
+  height: 40px;
+}
+.st .receipt-preview-content b {
+  color: var(--ink);
+  font:
+    700 22px "Barlow Condensed",
+    sans-serif;
+}
+.st .receipt-preview small {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.st #receiptPreviewFooter {
+  padding-top: 10px;
+  border-top: 1px dashed var(--st-field-line);
+}
+.st .store-code-panel {
+  margin: 0;
+}
+.st-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.st .store-code {
+  margin: 0;
+  font:
+    500 24px "DM Mono",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.1em;
+}
+.st .store-code-panel .settings-status {
+  margin: 0;
+  font-size: 15px;
+}
+
+/* CATEGORIES ------------------------------------------------------------------------------------ */
+.st-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Each row keeps the old chip class (the old app's check reads it), not its chip look. */
+.st .st-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: none;
+  min-height: 0;
+  padding: 12px 0;
+  overflow: visible;
+  border: 0;
+  border-top: 1px solid var(--st-row-line);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 16px;
+  white-space: normal;
+}
+.st .st-line img {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.st .st-line span {
+  display: grid;
+  min-width: 0;
+}
+.st .st-line b {
+  font-weight: 600;
+}
+.st .st-line small {
+  color: var(--st-muted);
+  font-size: 14px;
+}
+
+/* SUKI REWARDS: the card readers ---------------------------------------------------------------- */
+/* Rows stay rows on phones (the old phone rules turned them into columns); a button that
+   doesn't fit goes under the title, at its own width. */
+.st .device-status-heading {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.st .device-status-check {
+  width: auto;
+}
+.st .device-status-heading .settings-help {
+  margin: 4px 0 0;
+}
+.st .device-status-content {
+  display: grid;
+  gap: 10px;
+}
+.st .device-status-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.st .device-status-label {
+  font:
+    600 16px Outfit,
+    sans-serif;
+}
+.st .device-status-badge {
+  min-height: 32px;
+  font:
+    600 14px "DM Mono",
+    monospace;
+}
+.st .device-status-badge [aria-hidden] {
+  width: 18px;
+  height: 18px;
+  font-size: 14px;
+}
+.st .device-status-explanation {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+}
+.st .device-status-details,
+.st .device-status-confirmation {
+  margin: 0;
+  font:
+    400 14px/1.45 "DM Mono",
+    monospace;
+}
+.st .device-status-confirmation:empty {
+  display: none;
+}
+.st .usb-reader-taps {
+  margin: 0;
+}
+.st .usb-reader-taps:empty {
+  display: none;
+}
+.st .usb-reader-tap code {
+  font-size: 16px;
+}
+.st .usb-reader-tap p {
+  font-size: 14px;
+}
+.st .usb-reader-tap button {
+  margin-top: 10px;
+}
+
+/* DATA & BACKUP --------------------------------------------------------------------------------- */
+.st .report-export-panel {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.st .report-export-controls,
+.st .custom-date-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 14px;
+}
+.st .report-export-controls label,
+.st .custom-date-fields label {
+  display: grid;
+  gap: 7px;
+  color: var(--ink);
+  font:
+    600 16px/1.3 Outfit,
+    sans-serif;
+  text-transform: none;
+}
+.st .report-export-controls select,
+.st .custom-date-fields input {
+  width: 100%;
+  height: 46px;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid var(--st-field-line);
+  border-radius: 6px;
+  color: var(--ink);
+  font:
+    400 16px Outfit,
+    sans-serif;
+}
+.st .report-export-controls select {
+  padding-right: 40px;
+}
+.st .report-export-summary {
+  min-height: 0;
+  font:
+    400 14px "DM Mono",
+    monospace;
+}
+.st .report-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.st .report-export-panel .settings-status:empty,
+.st #backupStatus:empty {
+  display: none;
+}
+.st .inventory-history-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--st-row-line);
+}
+.st .inventory-history-export > div {
+  flex: 1 1 200px;
+}
+.st .inventory-history-export h4 {
+  margin: 0;
+  color: var(--ink);
+  font:
+    600 16px Outfit,
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.st .inventory-history-export .settings-help {
+  margin: 2px 0 0;
+}
+.st .old-app-import-file {
+  justify-self: start;
+  position: relative;
+}
+/* The file box is out of sight, but Tab reaches it; its button shows the focus. */
+.st .st-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.st .old-app-import-file:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--accent-glow);
+}
+.st .old-app-import .settings-status:empty {
+  display: none;
+}
+.st .old-app-import-table {
+  font-size: 15px;
+}
+.st .old-app-import-problems {
+  font-size: 15px;
+}
+.st .old-app-import-problems summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* ARCHIVE: small tabs at the top, then the search and the rows ----------------------------------- */
+.st .archive-section {
+  gap: 14px;
+}
+.st .archive-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.st .archive-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--st-field-line);
+  border-radius: 22px;
+  background: var(--white);
+  color: var(--ink);
+  font:
+    600 15px Outfit,
+    sans-serif;
+}
+.st .archive-tab.is-active {
+  border-color: var(--st-current-ink);
+  background: var(--st-current);
+  color: var(--st-current-ink);
+}
+.st .archive-count {
+  font-size: 14px;
+}
+.st .archive-search {
+  display: block;
+  margin: 0;
+}
+.st .archive-search input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--st-field-line);
+  border-radius: 23px;
+  background: var(--field);
+  color: var(--ink);
+  font:
+    400 16px Outfit,
+    sans-serif;
+}
+.st .archive-section > .settings-status:empty {
+  display: none;
+}
+.st .archive-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st .archive-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--st-row-line);
+}
+.st .archive-row-text {
+  display: grid;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.st .archive-row-text strong {
+  font-weight: 600;
+}
+.st .archive-row-text small {
+  color: var(--st-muted);
+  font-size: 14px;
+}
+.st .archive-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.st .archive-empty {
+  padding: 12px 0;
+  color: var(--st-muted);
+  font-size: 15px;
+}
+
+/* APPEARANCE ------------------------------------------------------------------------------------ */
+.st .theme-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  font:
+    600 16px/1.3 Outfit,
+    sans-serif;
+  letter-spacing: 0;
+}
+.st .theme-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 88px;
+  min-height: 44px;
+  padding: 5px 10px;
+  border: 1px solid var(--st-field-line);
+  border-radius: 24px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 18px;
+}
+.st .theme-toggle:hover:not(:disabled) {
+  background: var(--st-hover);
+}
+.st .theme-toggle.is-on {
+  border-color: var(--primary);
+}
+
+.st .theme-toggle:not(:has(.theme-toggle-icon)) {
+  justify-content: center;
+  min-width: 64px;
+}
+.st .st-card > .st-card-foot {
+  padding-top: 14px;
+  border-top: 1px solid var(--st-card-line);
+}
+
+/* POP-UPS: the category manager, its move box and the questions ------------------------------
+   Their own styles (css/settings.css, styles.css) are shared with other pages; inside Settings
+   their text is at least 14px and what is pressed at least 44px high. */
+.st .confirm-dialog-button {
+  min-height: 44px;
+}
+.st .confirm-dialog-details,
+.st .category-delete-modal p,
+.st .category-move-field {
+  font-size: 14px;
+}
+.st .category-move-field select {
+  min-height: 44px;
+  font-size: 16px;
+}
+.st .settings-dialog-actions button {
+  min-height: 44px;
+  font-size: 14px;
+}
+.st .category-management-dialog-header .eyebrow,
+.st .category-delete-modal .eyebrow {
+  font-size: 14px;
+}
+.st .category-management-dialog-header small {
+  min-height: 28px;
+  font-size: 14px;
+}
+.st .category-management-details .category-management-name {
+  min-height: 44px;
+  padding: 12px 0;
+  font-size: 16px;
+  line-height: 20px;
+  text-align: left;
+}
+.st .category-management-details .category-management-count {
+  font-size: 14px;
+}
+.st .category-management-edit {
+  min-height: 44px;
+  font-size: 16px;
+}
+.st .category-management-edit-panel > summary,
+.st .category-management-icon-editor summary {
+  min-height: 44px;
+  font-size: 14px;
+}
+.st .category-management-icon-editor summary {
+  display: flex;
+  align-items: center;
+}
+.st .category-management-icon-label {
+  font-size: 14px;
+}
+.st .category-management-icon-picker {
+  grid-template-columns: repeat(auto-fill, 44px);
+  gap: 8px;
+}
+.st .category-management-icon-picker .category-icon-option {
+  width: 44px;
+  height: 44px;
+}
+/* Under 600px the manager's grab handle is one more row; without this the search box fell into
+   the row that shrinks, and covered the first category. */
+@media (max-width: 599px) {
+  .st .category-management-dialog {
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  }
+}

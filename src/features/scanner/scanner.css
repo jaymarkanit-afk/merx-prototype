@@ -1,0 +1,800 @@
+/* The camera screen (decided 2026-12-25). Sizes and colours from the design (MerxScanner); every
+   button here is at least 44 px high. In dark mode the sheets use the app's own dark colours. */
+
+/* While the camera is open the page under it does not scroll, and the page's own windows (such
+   as "Sell by weight") open on top of the camera. */
+body.scanner-open {
+  overflow: hidden;
+}
+body.scanner-open .measure-modal {
+  z-index: 950;
+}
+
+.scan-camera {
+  --scan-dark: #1d140d;
+  --scan-on-dark: #fffefb;
+  --scan-sheet: #fffefb;
+  --scan-sheet-ink: #18231d;
+  --scan-sheet-muted: #4f5a53;
+  --scan-sheet-line: #cfccc0;
+  --scan-sheet-button: #f5f4ee;
+  --scan-price: #a52a18;
+  --scan-added: #1d6247;
+  --scan-removed: #a52a18;
+  --scan-red: #d23720;
+  --scan-on-red: #fffefb;
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  overflow: hidden;
+  background: var(--scan-dark);
+  color: var(--scan-on-dark);
+  font:
+    400 16px/1.45 Outfit,
+    sans-serif;
+  /* The frame's size: 290 x 174 on a 390 px phone, bigger on a tablet. */
+  --scan-frame-w: min(420px, calc(100vw - 100px));
+  --scan-frame-h: calc(var(--scan-frame-w) * 0.6);
+  /* Always in the same place, with or without the sheet: high enough to stay above the tallest
+     one on a short phone, and 215 px from the top on the design's 844 px. */
+  --scan-frame-top: clamp(76px, calc(100dvh - 400px - var(--scan-frame-h)), 215px);
+  /* Where the camera's own parts are; the sheet is beside it when the screen is wide. */
+  --scan-area-w: 100%;
+}
+html[data-theme="dark"] .scan-camera {
+  --scan-sheet: var(--surface-raised);
+  --scan-sheet-ink: var(--ink);
+  --scan-sheet-muted: var(--muted);
+  --scan-sheet-line: var(--line);
+  --scan-sheet-button: var(--surface-soft);
+  --scan-price: var(--primary-text);
+  --scan-added: var(--success-text);
+  --scan-removed: var(--primary-text);
+  --scan-red: var(--primary);
+  --scan-on-red: var(--on-primary);
+}
+.scan-camera button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.scan-camera button:focus-visible {
+  outline: 3px solid var(--scan-on-dark);
+  outline-offset: 2px;
+}
+.scan-camera .scan-sheet button:focus-visible {
+  outline-color: #2b7591;
+}
+
+/* The live video fills the screen, as object-fit: cover (frame.ts reads it the same way). */
+.scan-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--scan-dark);
+}
+.scan-view {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* A dark band at the top, so the title and buttons stay readable on any picture. */
+  background: linear-gradient(rgba(15, 11, 7, 0.85), rgba(15, 11, 7, 0) 110px);
+}
+.scan-frame {
+  position: absolute;
+  top: var(--scan-frame-top);
+  left: calc((var(--scan-area-w) - var(--scan-frame-w)) / 2);
+  width: var(--scan-frame-w);
+  height: var(--scan-frame-h);
+  border-radius: 16px;
+  /* Everything outside the frame is a little darker. */
+  box-shadow: 0 0 0 200vmax rgba(15, 11, 7, 0.34);
+  --scan-tone: #e6ad35;
+}
+.scan-frame[data-tone="found"] {
+  --scan-tone: #49c496;
+}
+.scan-frame[data-tone="new"] {
+  --scan-tone: #ff6a4d;
+}
+.scan-corner {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 44px;
+  height: 44px;
+  fill: none;
+  stroke: var(--scan-tone);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.scan-corner.is-top-right,
+.scan-corner.is-bottom-right {
+  left: auto;
+  right: -3px;
+}
+.scan-corner.is-bottom-left,
+.scan-corner.is-bottom-right {
+  top: auto;
+  bottom: -3px;
+}
+.scan-corner.is-top-right {
+  transform: scaleX(-1);
+}
+.scan-corner.is-bottom-left {
+  transform: scaleY(-1);
+}
+.scan-corner.is-bottom-right {
+  transform: scale(-1);
+}
+.scan-line {
+  position: absolute;
+  top: calc(50% - 2px);
+  left: 14px;
+  right: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: #ff5a3c;
+  box-shadow: 0 0 14px 3px rgba(255, 90, 60, 0.65);
+  animation: scan-line 1.7s ease-in-out infinite alternate;
+}
+.scan-check {
+  position: absolute;
+  top: calc(50% - 34px);
+  left: calc(50% - 34px);
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #277255;
+  color: #fffefb;
+  box-shadow:
+    0 0 0 4px #fffefb,
+    0 8px 24px rgba(0, 0, 0, 0.4);
+  animation: scan-pop 0.28s ease-out;
+}
+@keyframes scan-line {
+  from {
+    transform: translateY(calc(var(--scan-frame-h) * -0.38));
+  }
+  to {
+    transform: translateY(calc(var(--scan-frame-h) * 0.38));
+  }
+}
+@keyframes scan-pop {
+  from {
+    transform: scale(0.6);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes scan-up {
+  from {
+    transform: translateY(120px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.scan-hint {
+  position: absolute;
+  top: calc(var(--scan-frame-top) + var(--scan-frame-h) + 19px);
+  left: 0;
+  width: var(--scan-area-w);
+  box-sizing: border-box;
+  padding: 0 12px;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+  white-space: pre-line;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+/* The words sit on a dark rounded box, only as wide as they are. */
+.scan-hint span {
+  padding: 11px 18px;
+  border-radius: 12px;
+  background: rgba(20, 17, 13, 0.78);
+}
+
+/* Nothing read for 10 seconds: TYPE THE NUMBER at the bottom, or under the frame when the sheet
+   is there. */
+.scan-type {
+  position: absolute;
+  z-index: 1;
+  left: 20px;
+  width: calc(var(--scan-area-w) - 40px);
+  bottom: max(26px, env(safe-area-inset-bottom));
+  height: 56px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #fffefb;
+  color: #18231d !important;
+  font:
+    700 21px/1 "Barlow Condensed",
+    sans-serif !important;
+  letter-spacing: 0.06em;
+}
+.scan-camera.has-sheet .scan-type {
+  top: calc(var(--scan-frame-top) + var(--scan-frame-h) + 19px);
+  bottom: auto;
+  left: calc(var(--scan-area-w) / 2);
+  width: max-content;
+  height: 48px;
+  padding: 0 26px;
+  transform: translateX(-50%);
+  font-size: 20px !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+/* After 1 minute without a barcode. */
+.scan-primary.scan-again {
+  position: absolute;
+  top: calc(50% - 30px);
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 60px !important;
+  padding: 0 26px;
+  font-size: 22px !important;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.scan-again svg {
+  flex: none;
+}
+
+.scan-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--scan-area-w);
+  box-sizing: border-box;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: max(16px, env(safe-area-inset-top)) 16px 0 20px;
+}
+.scan-top h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--scan-on-dark);
+  font:
+    700 26px/1 "Barlow Condensed",
+    sans-serif;
+}
+.scan-light,
+.scan-close {
+  flex: none;
+  border: 0;
+  background: rgba(20, 17, 13, 0.72);
+}
+.scan-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 14px 0 10px;
+  border-radius: 22px;
+  font:
+    700 17px/1 "Barlow Condensed",
+    sans-serif !important;
+  letter-spacing: 0.05em;
+}
+.scan-light.is-on {
+  background: #e6ad35;
+  color: #18231d !important;
+}
+.scan-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+.scan-camera.is-blocked .scan-close {
+  background: rgba(255, 254, 251, 0.12);
+}
+
+/* THE SHEETS ------------------------------------------------------------------------------------ */
+.scan-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  display: grid;
+  gap: 16px;
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+  padding: 20px 20px max(22px, env(safe-area-inset-bottom));
+  border-radius: 18px 18px 0 0;
+  background: var(--scan-sheet);
+  color: var(--scan-sheet-ink);
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.35);
+  animation: scan-up 0.3s ease-out;
+}
+.scan-sheet.is-new {
+  gap: 18px;
+  padding-top: 24px;
+}
+.scan-sheet-head {
+  display: grid;
+  gap: 6px;
+}
+.scan-sheet.is-new .scan-sheet-head {
+  gap: 8px;
+}
+.scan-tag {
+  font:
+    500 13px/1.45 "DM Mono",
+    monospace;
+  letter-spacing: 0.06em;
+}
+.scan-tag.is-added {
+  color: var(--scan-added);
+}
+.scan-tag.is-removed,
+.scan-tag.is-problem {
+  color: var(--scan-removed);
+}
+.scan-tag.is-problem {
+  font-family: Outfit, sans-serif;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.scan-name {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.scan-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.scan-price {
+  color: var(--scan-price);
+  font:
+    700 32px/1 "Barlow Condensed",
+    sans-serif;
+}
+.scan-stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.scan-stepper button {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--scan-sheet-line);
+  border-radius: 6px;
+  background: var(--scan-sheet-button);
+  font-size: 24px !important;
+  font-weight: 500;
+  line-height: 1;
+}
+.scan-stepper b {
+  width: 44px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+}
+.scan-cart-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--scan-sheet-line);
+}
+.scan-cart-row span {
+  color: var(--scan-sheet-muted);
+}
+.scan-cart-row b {
+  font:
+    700 24px/1 "Barlow Condensed",
+    sans-serif;
+}
+.scan-sheet h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.scan-code {
+  color: var(--scan-price);
+  font:
+    17px/1.45 "DM Mono",
+    monospace;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+.scan-sheet p {
+  margin: 0;
+  color: var(--scan-sheet-muted);
+}
+.scan-sheet .scan-question {
+  color: inherit;
+  font-size: 17px;
+}
+.scan-sheet-actions,
+.scan-blocked-actions {
+  display: grid;
+  gap: 10px;
+}
+.scan-primary,
+.scan-secondary {
+  border-radius: 6px;
+  font:
+    700 21px/1 "Barlow Condensed",
+    sans-serif !important;
+  letter-spacing: 0.06em;
+}
+.scan-primary {
+  height: 54px;
+  border: 0;
+  background: var(--scan-red);
+  color: var(--scan-on-red) !important;
+}
+.scan-secondary {
+  height: 50px;
+  border: 1px solid var(--scan-sheet-line);
+  background: var(--scan-sheet);
+  font-size: 19px !important;
+  letter-spacing: 0.05em;
+}
+.scan-plain {
+  height: 44px;
+  margin-bottom: -8px;
+  border: 0;
+  background: none;
+  color: var(--scan-sheet-muted) !important;
+  font:
+    700 17px/1 "Barlow Condensed",
+    sans-serif !important;
+  letter-spacing: 0.05em;
+}
+.scan-secondary.is-on-dark {
+  border-color: rgba(255, 254, 251, 0.45);
+  background: none;
+  color: var(--scan-on-dark) !important;
+}
+
+/* CAMERA NOT ALLOWED --------------------------------------------------------------------------- */
+.scan-blocked {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: clamp(96px, 22dvh, 190px) 34px 0;
+  text-align: center;
+}
+.scan-blocked h3 {
+  margin: 8px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.scan-blocked p {
+  margin: 0;
+  max-width: 420px;
+  color: #e4e0d6;
+  font-size: 17px;
+}
+.scan-blocked-actions {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: max(22px, env(safe-area-inset-bottom));
+}
+.scan-blocked-actions .scan-primary {
+  color: #fffefb !important;
+  background: #d23720;
+}
+
+/* A tablet: the sheet is at most 480 px wide, in the middle of the bottom. */
+@media (min-width: 600px) {
+  .scan-sheet {
+    left: 50%;
+    right: auto;
+    width: min(480px, 100%);
+    transform: translateX(-50%);
+    animation: none;
+  }
+  .scan-camera:not(.has-sheet) .scan-type {
+    left: calc((var(--scan-area-w) - min(440px, var(--scan-area-w) - 40px)) / 2);
+    width: min(440px, calc(var(--scan-area-w) - 40px));
+  }
+  .scan-blocked-actions {
+    left: 50%;
+    right: auto;
+    width: min(440px, calc(100% - 40px));
+    transform: translateX(-50%);
+  }
+}
+/* Wider than high (a phone on its side, a wide tablet): the sheet has its own place on the right
+   and everything else its place on the left from the start, so the frame never moves. */
+@media (orientation: landscape) and (min-width: 560px) {
+  .scan-camera {
+    --scan-sheet-w: min(480px, 48vw);
+    --scan-area-w: calc(100vw - var(--scan-sheet-w));
+    --scan-frame-w: min(420px, calc(var(--scan-area-w) - 60px), calc((100dvh - 176px) / 0.6));
+    --scan-frame-top: clamp(76px, calc((100dvh - var(--scan-frame-h)) / 2 - 40px), 215px);
+  }
+  .scan-camera.is-blocked,
+  .scan-camera[data-camera="resting"] {
+    --scan-area-w: 100vw;
+  }
+  .scan-camera .scan-sheet {
+    top: 0;
+    left: auto;
+    right: 0;
+    width: var(--scan-sheet-w);
+    max-height: none;
+    transform: none;
+    align-content: safe center;
+    border-radius: 18px 0 0 18px;
+    padding-top: max(20px, env(safe-area-inset-top));
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  /* No room under the words: the button takes their place, as it does with the sheet. */
+  .scan-camera.asks-to-type .scan-hint {
+    display: none;
+  }
+  .scan-camera .scan-type {
+    top: calc(var(--scan-frame-top) + var(--scan-frame-h) + 12px);
+    bottom: auto;
+    height: 48px;
+  }
+  .scan-hint {
+    top: calc(var(--scan-frame-top) + var(--scan-frame-h) + 12px);
+  }
+  .scan-blocked {
+    padding-top: 64px;
+  }
+  .scan-blocked-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-line,
+  .scan-check,
+  .scan-sheet {
+    animation: none;
+  }
+}
+
+/* The Add Product form opened from the camera: Inventory's own form, over the page. */
+.scan-form-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 960;
+}
+.scan-form-message {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  z-index: 2;
+  width: min(480px, calc(100% - 24px));
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--primary-text);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  transform: translateX(-50%);
+}
+
+/* "Which product is this?": over the camera, on the app's own page colour. */
+.scan-pick {
+  position: fixed;
+  inset: 0;
+  z-index: 960;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    400 16px/1.45 Outfit,
+    sans-serif;
+  --scan-sheet: var(--white);
+  --scan-sheet-ink: var(--ink);
+  --scan-sheet-muted: var(--muted);
+  --scan-sheet-line: var(--line);
+  --scan-price: var(--primary-text);
+  --scan-red: var(--primary);
+  --scan-on-red: var(--on-primary);
+}
+.scan-pick button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.scan-pick :is(button, input):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.scan-pick-page {
+  box-sizing: border-box;
+  height: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  overflow-y: auto;
+  padding: max(20px, env(safe-area-inset-top)) 20px 24px;
+}
+.scan-pick-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.scan-pick-head > div {
+  display: grid;
+  gap: 8px;
+}
+.scan-pick-head h2 {
+  margin: 0;
+  font:
+    700 28px/1 "Barlow Condensed",
+    sans-serif;
+}
+.scan-pick-head .scan-code {
+  font-size: 16px;
+}
+.scan-pick-head button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -8px -8px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+.scan-pick-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 50px;
+  box-sizing: border-box;
+  margin: 20px 0 22px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--muted);
+}
+.scan-pick-search svg {
+  flex: none;
+}
+.scan-pick-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none !important;
+  color: var(--ink);
+  font: inherit;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.scan-pick-search:focus-within {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.scan-pick-page > p {
+  margin: 8px 0;
+}
+.scan-pick-page > .scan-pick-label {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.scan-pick .scan-pick-problem {
+  margin: 0 0 14px;
+  color: var(--primary-text);
+  font-weight: 500;
+}
+.scan-pick ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scan-pick li button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--white);
+  text-align: left;
+}
+.scan-pick li button > span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.scan-pick li b {
+  color: var(--primary-text);
+  font:
+    700 20px/1 "Barlow Condensed",
+    sans-serif;
+}
+.scan-pick li small {
+  font-size: 14px;
+  font-weight: 400;
+}
+.scan-pick li button:disabled,
+.scan-pick li button:disabled b {
+  background: var(--surface-soft);
+  color: var(--muted);
+  cursor: default;
+}
+.scan-pick-shade {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 35, 29, 0.5);
+}
+.scan-pick .scan-sheet-actions button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.scan-picked {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-soft);
+}
+.scan-picked > span:first-child {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.scan-picked > b {
+  color: var(--scan-price);
+  font:
+    700 24px/1 "Barlow Condensed",
+    sans-serif;
+}
+.scan-picked > .scan-code {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* The camera opened from the product form that was itself opened from the camera. */
+.scan-camera.is-form {
+  z-index: 970;
+}

@@ -1,0 +1,97 @@
+/* My sales (React only): a cashier's own sales today, their shift, and receipts to print. */
+.my-sales {
+  display: grid;
+  gap: 18px;
+}
+.my-sales-title {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.my-shift {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+}
+.my-shift dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.my-shift dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+}
+.my-sales-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.my-sales-list li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.my-sales-list li > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.my-sales-list small {
+  color: var(--muted);
+}
+.my-sales-list li.is-reversed strong {
+  text-decoration: line-through;
+}
+.my-sales-list button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 12px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.printable-receipt {
+  margin: 12px 0;
+  font-family: ui-monospace, Consolas, monospace;
+}
+.printable-receipt-store {
+  font-weight: 700;
+  text-align: center;
+}
+.printable-receipt table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.printable-receipt td,
+.printable-receipt th {
+  padding: 3px 0;
+  text-align: left;
+}
+.printable-receipt td:last-child,
+.printable-receipt th:last-child {
+  text-align: right;
+}
+.printable-receipt tfoot tr:first-child td,
+.printable-receipt tfoot tr:first-child th {
+  border-top: 1px dashed var(--line);
+}
+@media print {
+  body.my-sales-page * {
+    visibility: hidden;
+  }
+  body.my-sales-page .printable-receipt,
+  body.my-sales-page .printable-receipt * {
+    visibility: visible;
+    color: #000;
+  }
+  body.my-sales-page .printable-receipt {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 72mm;
+    margin: 0;
+  }
+}

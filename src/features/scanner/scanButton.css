@@ -1,0 +1,115 @@
+/* The SCAN buttons (decided 2026-12-25), shown only on phones and tablets: a red one beside
+   Checkout's search box, and an outlined one beside Barcode in the product form. */
+
+.search-wrap.has-scan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+}
+.search-wrap.has-scan > span {
+  top: 12px;
+}
+.search-wrap.has-scan > #search {
+  height: 46px;
+  text-overflow: ellipsis;
+}
+.search-wrap.has-scan > .barcode-status {
+  grid-column: 1 / -1;
+}
+.scan-open-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 44px;
+  height: 46px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font:
+    700 19px/1 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+.scan-open-button:hover {
+  background: var(--primary-hover);
+}
+.scan-open-button:focus-visible,
+.scan-field-button:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.scan-open-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.scan-open-button svg,
+.scan-field-button svg {
+  flex: none;
+}
+@media (max-width: 359px) {
+  .scan-open-button {
+    padding: 0 12px;
+    gap: 7px;
+  }
+}
+
+/* The product form: SCAN beside Barcode, and "Scanned" under it after the camera read it. */
+.scan-field-row {
+  display: flex;
+  gap: 8px;
+}
+.scan-field-row > input {
+  flex: 1;
+  min-width: 0;
+}
+.scan-field-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  /* As far down as the box beside it (.product-modal input). */
+  margin-top: 7px;
+  padding: 0 14px;
+  border: 1px solid var(--primary);
+  border-radius: 3px;
+  background: var(--white);
+  color: var(--primary-text);
+  font:
+    700 18px/1 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+.scan-field-row > input.is-scanned {
+  border-color: var(--success-text);
+}
+.scan-field-scanned {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--success-text);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* While the camera's code loads after the first tap, the screen is already dark. */
+.scan-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: #1d140d;
+}
+/* Above the product form opened from the camera. */
+.scan-loading.is-form {
+  z-index: 970;
+}
